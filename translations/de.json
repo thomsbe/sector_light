@@ -2,28 +2,28 @@
     "config": {
         "step": {
             "user": {
-                "title": "Sector Light Controller",
-                "description": "Konfiguriere die Trigger, Lampen und den Kontext für diesen Sektor.",
+                "title": "Sektor-Konfiguration",
+                "description": "Definiere den Bereich und die Geräte, die gesteuert werden sollen.",
                 "data": {
-                    "name": "Sektor Name",
-                    "trigger_sensors": "Trigger (Bewegung/Präsenz)",
-                    "light_entities": "Ziel-Entitäten (Lampen/Lüfter/etc.)",
+                    "name": "Name des Bereichs (z.B. Wohnzimmer TV)",
+                    "trigger_sensors": "Sensoren (Bewegung, Präsenz, Radar)",
+                    "light_entities": "Geräte & Lampen für diesen Sektor",
                     "context_entity": "Kontext-Sensor (z.B. Daylight Phase)",
-                    "condition_entities": "Bedingungen (müssen AN/home sein)",
-                    "off_delay": "Ausschaltverzögerung (Sekunden)"
+                    "condition_entities": "Zusatzbedingungen (Licht nur an, wenn diese AN/zuhause sind)",
+                    "off_delay": "Ausschaltverzögerung (Sekunden nach letzter Bewegung)"
                 }
             },
             "mapping": {
-                "title": "Kontext-Szenen-Zuweisung",
-                "description": "Ordne jedem Zustand von {context_entity} eine spezifische Szene zu.",
+                "title": "Szenen den Phasen zuordnen",
+                "description": "Wähle für jeden Zustand des Sensors '{context_entity}' die passende Szene aus.",
                 "data": {
-                    "NIGHT": "Nacht-Szene",
-                    "DAWN": "Morgen-Dämmerung",
-                    "DUSK": "Abend-Dämmerung",
-                    "DAY": "Tag-Szene",
-                    "DARKENING": "Verdunklungs-Szene",
-                    "CLOUDY": "Bewölkt-Szene",
-                    "default": "Standard-Szene"
+                    "NIGHT": "Szene für die Nacht",
+                    "DAWN": "Szene für die Morgen-Dämmerung",
+                    "DUSK": "Szene für die Abend-Dämmerung",
+                    "DAY": "Szene für den Tag",
+                    "DARKENING": "Szene bei Verdunklung (Rollos zu)",
+                    "CLOUDY": "Szene bei stark bewölktem Wetter",
+                    "default": "Standard-Szene (Fallback)"
                 }
             }
         }
@@ -31,17 +31,17 @@
     "options": {
         "step": {
             "init": {
-                "title": "Sektor-Einstellungen",
+                "title": "Sektor-Einstellungen anpassen",
                 "data": {
-                    "trigger_sensors": "Trigger (Bewegung/Präsenz)",
-                    "light_entities": "Ziel-Entitäten (Lampen/Lüfter/etc.)",
-                    "condition_entities": "Bedingungen (müssen AN/home sein)",
-                    "off_delay": "Ausschaltverzögerung (Sekunden)"
+                    "trigger_sensors": "Bewegungs- / Präsenzsensoren",
+                    "light_entities": "Gesteuerte Lampen & Geräte",
+                    "condition_entities": "Bedingungen (Blocker / Anwesenheit)",
+                    "off_delay": "Wartezeit bis zum Ausschalten (Sek.)"
                 }
             },
             "mapping": {
-                "title": "Kontext-Szenen-Zuweisung",
-                "description": "Aktualisiere die Szenen-Zuweisung für {context_entity}."
+                "title": "Szenen-Zuweisung aktualisieren",
+                "description": "Hier kannst Du die Szenen für die verschiedenen Phasen von '{context_entity}' ändern."
             }
         }
     }

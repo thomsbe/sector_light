@@ -2,28 +2,28 @@
   "config": {
     "step": {
       "user": {
-        "title": "Sector Light Controller",
-        "description": "Configure the triggers, lights, and context for this sector.",
+        "title": "Sector Configuration",
+        "description": "Define the sector and the devices to be controlled.",
         "data": {
-          "name": "Sector Name",
-          "trigger_sensors": "Triggers (Motion/Presence)",
-          "light_entities": "Target Entities (Lights/Fans/Switches)",
-          "context_entity": "Context Sensor (e.g. Daylight Phase)",
-          "condition_entities": "Conditions (must be ON/home)",
-          "off_delay": "Off Delay (seconds)"
+          "name": "Sector Name (e.g., Living Room TV)",
+          "trigger_sensors": "Trigger Sensors (Motion, Presence, Radar)",
+          "light_entities": "Devices & Lights for this sector",
+          "context_entity": "Context Sensor (e.g., Daylight Phase)",
+          "condition_entities": "Conditions (Licht only on if these are ON/home)",
+          "off_delay": "Off-Delay (seconds after last motion)"
         }
       },
       "mapping": {
-        "title": "Context to Scene Mapping",
-        "description": "Map each state of {context_entity} to a specific scene.",
+        "title": "Map Scenes to Phases",
+        "description": "Select the appropriate scene for each state of '{context_entity}'.",
         "data": {
-          "NIGHT": "Night Scene",
-          "DAWN": "Dawn Scene",
-          "DUSK": "Dusk Scene",
-          "DAY": "Day Scene",
-          "DARKENING": "Darkening Scene",
-          "CLOUDY": "Cloudy Scene",
-          "default": "Default Scene"
+          "NIGHT": "Scene for Night",
+          "DAWN": "Scene for Dawn",
+          "DUSK": "Scene for Dusk",
+          "DAY": "Scene for Day",
+          "DARKENING": "Scene for Darkening (Blinds closed)",
+          "CLOUDY": "Scene for Cloudy weather",
+          "default": "Default Scene (Fallback)"
         }
       }
     }
@@ -31,17 +31,17 @@
   "options": {
     "step": {
       "init": {
-        "title": "Sector Settings",
+        "title": "Adjust Sector Settings",
         "data": {
-          "trigger_sensors": "Triggers (Motion/Presence)",
-          "light_entities": "Target Entities (Lights/Fans/Switches)",
-          "condition_entities": "Conditions (must be ON/home)",
-          "off_delay": "Off Delay (seconds)"
+          "trigger_sensors": "Motion / Presence Sensors",
+          "light_entities": "Controlled Lights & Devices",
+          "condition_entities": "Conditions (Blockers / Presence)",
+          "off_delay": "Off-Timer (seconds)"
         }
       },
       "mapping": {
-        "title": "Context to Scene Mapping",
-        "description": "Update the scene mapping for {context_entity}."
+        "title": "Update Scene Mapping",
+        "description": "Update the scenes assigned to each phase of '{context_entity}'."
       }
     }
   }

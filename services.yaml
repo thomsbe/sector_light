@@ -1,0 +1,10 @@
+debug:
+  description: Liefert detaillierte Informationen über den aktuellen Zustand eines Sektors (Trigger, Bedingungen, Kontext).
+  fields:
+    entity_id:
+      description: Der Sektor-Sensor, der geprüft werden soll. Wenn leer, werden alle Sektoren geprüft.
+      example: binary_sensor.schreibtisch
+      selector:
+        entity:
+          domain: binary_sensor
+          integration: sector_light

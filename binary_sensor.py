@@ -42,7 +42,7 @@ class SectorBinarySensor(BinarySensorEntity, RestoreEntity):
         self._attr_unique_id = f"{entry.entry_id}_active"
         
         self._is_active = False
-        self._snapshot_id = f"snapshot_{entry.entry_id}".replace("-", "_")
+        self._snapshot_id = f"snapshot_{entry.entry_id}".replace("-", "_").lower()
         self._off_timer_task = None
         
         # Merge data and options
@@ -64,6 +64,9 @@ class SectorBinarySensor(BinarySensorEntity, RestoreEntity):
         """Handle added to Hass."""
         await super().async_added_to_hass()
         
+        # Register entity for debug service
+        self.hass.data[DOMAIN]["entities"][self.entity_id] = self
+        
         # Track triggers
         self.async_on_remove(
             async_track_state_change_event(
@@ -78,12 +81,64 @@ class SectorBinarySensor(BinarySensorEntity, RestoreEntity):
                     self.hass, [self._context_entity], self._handle_context_change
                 )
             )
+            
+        # Initial check if we should be active
+        if self._any_trigger_active() and self._check_conditions():
+            _LOGGER.info("Sector %s is active on startup/setup", self.name)
+            await self._activate_sector()
+
+    async def async_will_remove_from_hass(self):
+        """Handle removal from Hass."""
+        if self.entity_id in self.hass.data[DOMAIN]["entities"]:
+            del self.hass.data[DOMAIN]["entities"][self.entity_id]
+        await super().async_will_remove_from_hass()
+
+    def get_debug_info(self):
+        """Return debug information for this sector."""
+        config = {
+            "triggers": self._triggers,
+            "conditions": self._conditions,
+            "context_entity": self._context_entity,
+            "off_delay": self._off_delay,
+            "targets": self._targets,
+        }
+        
+        trigger_states = {}
+        for eid in self._triggers:
+            state = self.hass.states.get(eid)
+            trigger_states[eid] = state.state if state else "unknown"
+            
+        condition_states = {}
+        for eid in self._conditions:
+            state = self.hass.states.get(eid)
+            condition_states[eid] = state.state if state else "unknown"
+            
+        context_state = "unknown"
+        if self._context_entity:
+            state = self.hass.states.get(self._context_entity)
+            context_state = state.state if state else "unknown"
+            
+        mapped_scene = self._context_mapping.get(context_state) or self._context_mapping.get("default")
+        
+        return {
+            "name": self.name,
+            "is_active": self._is_active,
+            "any_trigger_active": self._any_trigger_active(),
+            "conditions_met": self._check_conditions(),
+            "context_state": context_state,
+            "expected_scene": mapped_scene,
+            "trigger_states": trigger_states,
+            "condition_states": condition_states,
+            "off_timer_running": self._off_timer_task is not None,
+            "config": config,
+        }
 
     def _check_conditions(self):
         """Check if all conditions are met."""
         for entity_id in self._conditions:
             state = self.hass.states.get(entity_id)
             if state and state.state not in (STATE_ON, "home"):
+                _LOGGER.debug("Condition not met for %s: %s is %s", self.name, entity_id, state.state)
                 return False
         return True
 
@@ -98,19 +153,23 @@ class SectorBinarySensor(BinarySensorEntity, RestoreEntity):
     async def _handle_trigger_change(self, event):
         """Handle change in trigger sensors."""
         is_triggered = self._any_trigger_active()
+        _LOGGER.debug("Trigger change for %s: active=%s", self.name, is_triggered)
         
         if is_triggered:
             # Cancel off-timer if running
             if self._off_timer_task:
+                _LOGGER.debug("Cancelling off-timer for %s", self.name)
                 self._off_timer_task.cancel()
                 self._off_timer_task = None
             
             if not self._is_active:
                 if self._check_conditions():
                     await self._activate_sector()
+                else:
+                    _LOGGER.debug("Triggered, but conditions for %s not met", self.name)
         else:
             if self._is_active and not self._off_timer_task:
-                # Start off-delay timer
+                _LOGGER.debug("Starting off-delay timer (%ss) for %s", self._off_delay, self.name)
                 self._off_timer_task = self.hass.async_create_task(self._async_off_delay())
 
     async def _async_off_delay(self):
@@ -119,28 +178,39 @@ class SectorBinarySensor(BinarySensorEntity, RestoreEntity):
             await asyncio.sleep(self._off_delay)
             await self._deactivate_sector()
         except asyncio.CancelledError:
-            pass
+            _LOGGER.debug("Off-delay timer for %s was cancelled", self.name)
         finally:
             self._off_timer_task = None
 
     async def _handle_context_change(self, event):
         """Update lighting if context changes while active."""
         if self._is_active:
-            await self._apply_context_scene()
+            new_state = event.data.get("new_state")
+            if new_state:
+                _LOGGER.info("Context changed to %s, updating scene for %s", new_state.state, self.name)
+                await self._apply_context_scene()
 
     async def _activate_sector(self):
         """Store state and apply scene."""
         _LOGGER.info("Activating sector %s", self.name)
         
-        # 1. Create Snapshot
-        await self.hass.services.async_call(
-            SCENE_DOMAIN,
-            "create",
-            {
-                "scene_id": self._snapshot_id,
-                "snapshot_entities": self._targets,
-            },
-        )
+        # 1. Create Snapshot (only if we have targets)
+        if self._targets:
+            _LOGGER.debug("Creating snapshot %s for entities %s", self._snapshot_id, self._targets)
+            try:
+                await self.hass.services.async_call(
+                    SCENE_DOMAIN,
+                    "create",
+                    {
+                        "scene_id": self._snapshot_id,
+                        "snapshot_entities": self._targets,
+                    },
+                )
+            except Exception as err:
+                _LOGGER.error("Failed to create snapshot for sector %s: %s", self.name, err)
+                # We continue anyway, but restore will fail later
+        else:
+            _LOGGER.debug("No target entities for sector %s, skipping snapshot", self.name)
         
         self._is_active = True
         self.async_write_ha_state()
@@ -160,16 +230,26 @@ class SectorBinarySensor(BinarySensorEntity, RestoreEntity):
             if state:
                 context_state = state.state
         
+        _LOGGER.debug("Determining scene for state '%s' in sector %s", context_state, self.name)
+        
         # Mapping abfragen
         scene_entity = self._context_mapping.get(context_state)
         
-        if scene_entity and self.hass.states.get(scene_entity):
-            await self.hass.services.async_call(
-                SCENE_DOMAIN, "turn_on", {ATTR_ENTITY_ID: scene_entity}
-            )
-            _LOGGER.info("Applied scene %s for sector %s", scene_entity, self.name)
+        if not scene_entity:
+            _LOGGER.debug("No specific scene for '%s', trying 'default'", context_state)
+            scene_entity = self._context_mapping.get("default")
+
+        if scene_entity:
+            # Check if scene exists
+            if self.hass.states.get(scene_entity):
+                await self.hass.services.async_call(
+                    SCENE_DOMAIN, "turn_on", {ATTR_ENTITY_ID: scene_entity}
+                )
+                _LOGGER.info("Applied scene %s for sector %s (context: %s)", scene_entity, self.name, context_state)
+            else:
+                _LOGGER.error("Scene %s does not exist! Cannot apply for sector %s", scene_entity, self.name)
         else:
-            _LOGGER.warning("No scene mapped for state %s in sector %s", context_state, self.name)
+            _LOGGER.warning("No scene mapped for state %s (and no default) in sector %s", context_state, self.name)
 
     async def _deactivate_sector(self):
         """Restore previous state."""

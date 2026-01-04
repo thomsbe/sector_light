@@ -1,0 +1,48 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Sector Light Controller",
+        "description": "Configure the triggers, lights, and context for this sector.",
+        "data": {
+          "name": "Sector Name",
+          "trigger_sensors": "Triggers (Motion/Presence)",
+          "light_entities": "Target Entities (Lights/Fans/Switches)",
+          "context_entity": "Context Sensor (e.g. Daylight Phase)",
+          "condition_entities": "Conditions (must be ON/home)",
+          "off_delay": "Off Delay (seconds)"
+        }
+      },
+      "mapping": {
+        "title": "Context to Scene Mapping",
+        "description": "Map each state of {context_entity} to a specific scene.",
+        "data": {
+          "NIGHT": "Night Scene",
+          "DAWN": "Dawn Scene",
+          "DUSK": "Dusk Scene",
+          "DAY": "Day Scene",
+          "DARKENING": "Darkening Scene",
+          "CLOUDY": "Cloudy Scene",
+          "default": "Default Scene"
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Sector Settings",
+        "data": {
+          "trigger_sensors": "Triggers (Motion/Presence)",
+          "light_entities": "Target Entities (Lights/Fans/Switches)",
+          "condition_entities": "Conditions (must be ON/home)",
+          "off_delay": "Off Delay (seconds)"
+        }
+      },
+      "mapping": {
+        "title": "Context to Scene Mapping",
+        "description": "Update the scene mapping for {context_entity}."
+      }
+    }
+  }
+}

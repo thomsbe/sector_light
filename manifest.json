@@ -1,0 +1,15 @@
+{
+    "domain": "sector_light",
+    "name": "Sector Light Controller",
+    "documentation": "https://github.com/thomsbe/sector_light",
+    "dependencies": [
+        "light",
+        "scene"
+    ],
+    "codeowners": [
+        "@thomsbe"
+    ],
+    "config_flow": true,
+    "iot_class": "local_push",
+    "version": "1.0.0"
+}

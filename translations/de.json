@@ -1,0 +1,48 @@
+{
+    "config": {
+        "step": {
+            "user": {
+                "title": "Sector Light Controller",
+                "description": "Konfiguriere die Trigger, Lampen und den Kontext für diesen Sektor.",
+                "data": {
+                    "name": "Sektor Name",
+                    "trigger_sensors": "Trigger (Bewegung/Präsenz)",
+                    "light_entities": "Ziel-Entitäten (Lampen/Lüfter/etc.)",
+                    "context_entity": "Kontext-Sensor (z.B. Daylight Phase)",
+                    "condition_entities": "Bedingungen (müssen AN/home sein)",
+                    "off_delay": "Ausschaltverzögerung (Sekunden)"
+                }
+            },
+            "mapping": {
+                "title": "Kontext-Szenen-Zuweisung",
+                "description": "Ordne jedem Zustand von {context_entity} eine spezifische Szene zu.",
+                "data": {
+                    "NIGHT": "Nacht-Szene",
+                    "DAWN": "Morgen-Dämmerung",
+                    "DUSK": "Abend-Dämmerung",
+                    "DAY": "Tag-Szene",
+                    "DARKENING": "Verdunklungs-Szene",
+                    "CLOUDY": "Bewölkt-Szene",
+                    "default": "Standard-Szene"
+                }
+            }
+        }
+    },
+    "options": {
+        "step": {
+            "init": {
+                "title": "Sektor-Einstellungen",
+                "data": {
+                    "trigger_sensors": "Trigger (Bewegung/Präsenz)",
+                    "light_entities": "Ziel-Entitäten (Lampen/Lüfter/etc.)",
+                    "condition_entities": "Bedingungen (müssen AN/home sein)",
+                    "off_delay": "Ausschaltverzögerung (Sekunden)"
+                }
+            },
+            "mapping": {
+                "title": "Kontext-Szenen-Zuweisung",
+                "description": "Aktualisiere die Szenen-Zuweisung für {context_entity}."
+            }
+        }
+    }
+}
